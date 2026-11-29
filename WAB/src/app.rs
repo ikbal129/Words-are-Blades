@@ -1,5 +1,5 @@
 use ratatui::{DefaultTerminal, Frame, crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind}, layout::{Constraint, Layout}, widgets::{ListState}};
-use crate::{crchar::CrChar, setup::GameSetup, utils::monster::{Monster, create_monster}};
+use crate::{crchar::CrChar, setup::GameSetup, utils::entity::{Monster, create_monster}};
 use crate::utils::arrow;
 
 #[derive(PartialEq)]

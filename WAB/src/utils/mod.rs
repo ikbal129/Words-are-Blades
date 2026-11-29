@@ -1,2 +1,2 @@
 pub mod arrow;
-pub mod monster;
+pub mod entity;
