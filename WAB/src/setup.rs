@@ -1,5 +1,6 @@
 use ratatui::{Frame, crossterm::event::{KeyCode, KeyEvent, KeyEventKind}, layout::{Alignment, Constraint, Layout, Rect}, style::{Color, Modifier, Style}, widgets::{Block, BorderType, List, ListItem, ListState, Paragraph}};
 use crate::utils::arrow;
+use crate::app::{Difficulty, CharType};
 #[derive(PartialEq)]
 enum Step {
     Difficulty,
@@ -28,15 +29,36 @@ impl GameSetup{
         }
     }
 
-    pub fn handle_key(&mut self, key: KeyEvent) -> bool {
+    pub fn handle_key(&mut self, key: KeyEvent) -> (bool, Option<(Difficulty, CharType)>) {
         if key.kind != KeyEventKind::Press {
-            return false;
+            return (false, None);
         }
 
         match key.code {
             KeyCode::Enter => {
-                self.step = Step::CharType;
-                false
+                if self.step == Step::CharType {
+                    let diff_str = self.difficulty_menu[self.diff_index].as_str();
+                    let c_type_str = self.chartype_menu[self.chartype_index].as_str();
+                    let diff: Difficulty = match diff_str {
+                        "Easy" => Difficulty::Easy,
+                        "Normal" => Difficulty::Normal,
+                        "Hard" => Difficulty::Hard,
+                        _ => {Difficulty::Easy}
+                    };
+                    let types: CharType = match c_type_str {
+                        "Fighter" => CharType::Fighter,
+                        "Mage" => CharType::Mage,
+                        "Tank" => CharType::Tank,
+                        "Support" => CharType::Support,
+                        "Miner" => CharType::Miner,
+                        _ => {CharType::Fighter}
+                    };
+
+                    (false, Some((diff, types)))
+                } else {
+                    self.step = Step::CharType;
+                    (false, None)
+                }
             }
             KeyCode::Down => {
                 match self.step {
@@ -50,7 +72,7 @@ impl GameSetup{
 
                     }
                 }
-                false
+                (false, None)
             }
             KeyCode::Up => {
                 match self.step {
@@ -64,19 +86,19 @@ impl GameSetup{
     
                     }
                 }
-                false
+                (false, None)
             }
             KeyCode::Esc => {
                 if self.step == Step::CharType {
                     self.step = Step::Difficulty;
-                    false
+                    (false, None)
                 } else {
-                    true
+                    (true, None)
                 }
 
 
             }
-            _ => { false }
+            _ => { (false, None) }
         }
     }
 

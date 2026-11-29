@@ -1,0 +1,128 @@
+{
+    "easy": [
+        {
+        "name": "Pigmon",
+        "hp": 60,
+        "gold_per_hit": 5,
+        "description": "Monster kecil yang baik hati dan tidak suka bertarung. Ia sering membantu manusia meskipun tubuhnya lemah."
+        },
+        {
+        "name": "Nian",
+        "hp": 70,
+        "gold_per_hit": 6,
+        "description": "Monster dari Tiongkok yang sangat takut dengan suara keras dan warna merah. Ia muncul setiap pergantian tahun."
+        },
+        {
+        "name": "Jiangshi",
+        "hp": 80,
+        "gold_per_hit": 6,
+        "description": "Vampir Tiongkok yang bergerak dengan cara melompat karena tubuhnya kaku. Ia memakai jubah dinasti Qing."
+        },
+        {
+        "name": "Minotaur",
+        "hp": 90,
+        "gold_per_hit": 7,
+        "description": "Monster setengah manusia setengah banteng yang menjaga labirin. Tubuhnya besar tapi gerakannya lambat dan mudah ditebak."
+        },
+        {
+        "name": "Oni",
+        "hp": 100,
+        "gold_per_hit": 8,
+        "description": "Iblis bertanduk dari Jepang yang membawa gada besar. Ia kuat tapi serangannya monoton."
+        },
+        {
+        "name": "Galberos",
+        "hp": 110,
+        "gold_per_hit": 9,
+        "description": "Anjing iblis berkepala dua dari Ultraman Nexus. Ia bergerak cepat tapi memiliki pertahanan yang tipis."
+        },
+        {
+        "name": "Golgolem",
+        "hp": 120,
+        "gold_per_hit": 10,
+        "description": "Monster batu raksasa yang tubuhnya sekeras baja. Ia sangat lambat tapi sulit untuk dihancurkan."
+        }
+    ],
+    "normal": [
+        {
+        "name": "Tengu",
+        "hp": 160,
+        "gold_per_hit": 12,
+        "description": "Makhluk bersayap dengan hidung panjang dari Jepang. Ia adalah master pedang dan bisa menyerang dari udara."
+        },
+        {
+        "name": "Qilin",
+        "hp": 180,
+        "gold_per_hit": 13,
+        "description": "Makhluk suci mirip naga dan unicorn dari Tiongkok. Ia pembawa pertanda baik tapi bisa menjadi sangat berbahaya saat marah."
+        },
+        {
+        "name": "Hydra",
+        "hp": 200,
+        "gold_per_hit": 14,
+        "description": "Ular raksasa berkepala banyak dari Yunani. Setiap satu kepalanya dipotong, dua kepala baru akan tumbuh."
+        },
+        {
+        "name": "Ifrit",
+        "hp": 220,
+        "gold_per_hit": 15,
+        "description": "Jin api dari mitologi Arab yang dikenal buas dan pendendam. Serangannya membakar apa pun yang disentuhnya."
+        },
+        {
+        "name": "Gan-Q",
+        "hp": 240,
+        "gold_per_hit": 16,
+        "description": "Monster bola mata raksasa dari Ultraman Gaia. Matanya bisa menembakkan laser yang sangat menyakitkan."
+        },
+        {
+        "name": "Roc",
+        "hp": 260,
+        "gold_per_hit": 17,
+        "description": "Burung raksasa dari mitologi Arab yang begitu besar hingga mampu mengangkat gajah dengan cakarnya."
+        },
+        {
+        "name": "Gorathor",
+        "hp": 300,
+        "gold_per_hit": 18,
+        "description": "Kaiju batu vulkanik yang setiap langkahnya menyebabkan gempa bumi. Pukulannya mampu menghancurkan tanah."
+        }
+    ],
+    "hard": [
+        {
+        "name": "Cerberus",
+        "hp": 420,
+        "gold_per_hit": 22,
+        "description": "Anjing berkepala tiga penjaga gerbang dunia bawah. Ia menyerang tiga kali dalam satu waktu dengan tiga mulutnya."
+        },
+        {
+        "name": "Long",
+        "hp": 480,
+        "gold_per_hit": 24,
+        "description": "Naga Tiongkok yang bisa terbang tanpa sayap dan mengendalikan hujan serta badai. Ia adalah simbol kekuatan langit."
+        },
+        {
+        "name": "Marid",
+        "hp": 520,
+        "gold_per_hit": 26,
+        "description": "Jin air paling kuat dan paling sombong dari mitologi Arab. Ia sangat sulit untuk dikalahkan dan sulit untuk ditangkap."
+        },
+        {
+        "name": "Dabbah",
+        "hp": 580,
+        "gold_per_hit": 28,
+        "description": "Monster akhir zaman dengan tubuh campuran berbagai hewan. Kemunculannya menjadi pertanda datangnya hari kiamat."
+        },
+        {
+        "name": "Zetton",
+        "hp": 650,
+        "gold_per_hit": 30,
+        "description": "Monster luar angkasa yang pernah mengalahkan Ultraman pertama. Ia memiliki serangan api 1 triliun derajat."
+        },
+        {
+        "name": "Zog",
+        "hp": 800,
+        "gold_per_hit": 35,
+        "description": "Malaikat penghancur raksasa dari Ultraman Gaia yang berubah menjadi naga berkaki empat. Ia adalah bos terakhir yang membawa kehancuran bumi."
+        }
+    ]
+}

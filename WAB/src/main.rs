@@ -2,6 +2,7 @@ mod app;
 mod ui;
 mod utils;
 mod setup;
+mod crchar;
 use ratatui::DefaultTerminal;
 use app::App;
 

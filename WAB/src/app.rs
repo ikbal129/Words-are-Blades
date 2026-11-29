@@ -1,9 +1,26 @@
 use ratatui::{DefaultTerminal, Frame, crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind}, layout::{Constraint, Layout}, widgets::{ListState}};
-use crate::setup::{GameSetup};
+use crate::{crchar::CrChar, setup::GameSetup, utils::monster::{Monster, create_monster}};
 use crate::utils::arrow;
+
+#[derive(PartialEq)]
 enum Mode {
     MainMenu,
-    GameSetup
+    GameSetup,
+    CharSetup
+}
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Difficulty {
+    Easy,
+    Normal,
+    Hard
+}
+
+pub enum CharType {
+    Fighter,
+    Mage,
+    Tank,
+    Support,
+    Miner
 }
 
 pub struct App {
@@ -12,7 +29,11 @@ pub struct App {
     menu: Vec<String>,
     pub state: ListState,
     pub state_index: usize,
-    setup: GameSetup
+    difficulty: Option<Difficulty>,
+    char_type: Option<CharType>,
+    setup: GameSetup,
+    char_setup: CrChar,
+    enemy: Option<Monster>
 }
 
 impl App {
@@ -23,7 +44,11 @@ impl App {
             menu: vec![],
             state: ListState::default(),
             state_index: 0,
-            setup: GameSetup::new()
+            difficulty: None,
+            char_type: None,
+            setup: GameSetup::new(),
+            char_setup: CrChar::new(),
+            enemy: None
         };
 
         app
@@ -41,10 +66,32 @@ impl App {
                         Mode::MainMenu => self.handle_input(key),
                         Mode::GameSetup => {
                             let is_back = self.setup.handle_key(key);
-                            if is_back {
+                            match is_back.1 {
+                                Some(val) => {
+                                    self.difficulty = Some(val.0);
+                                    self.char_type = Some(val.1);
+
+                                    let monster = create_monster(&val.0);
+                                    self.enemy = Some(monster);
+                                    self.panel = Mode::CharSetup;
+                                }
+                                None => {
+                                    self.difficulty = None;
+                                    self.char_type = None;
+                                }
+                            }
+                            
+                            if is_back.0 {
                                 self.panel = Mode::MainMenu;
                             }
-                        },
+                        }
+                        Mode::CharSetup => {
+                            let status = self.char_setup.handle_key(key);
+
+                            if status.0 {
+                                self.panel = Mode::GameSetup;
+                            }
+                        }
                     }
                 }
             }
@@ -109,6 +156,11 @@ impl App {
                 self.setup.render_setup(frame, setup);
                 self.setup.render_details(frame, detail);
                 self.setup.render_guide(frame, guide);
+            }
+            Mode::CharSetup => {
+                if let Some(enemy) = &self.enemy {
+                    self.char_setup.render(frame, enemy);
+                }
             }
         }
     }
