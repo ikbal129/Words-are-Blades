@@ -1,12 +1,13 @@
-use ratatui::{DefaultTerminal, Frame, crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind}, layout::{Constraint, Layout}, widgets::{ListState}};
-use crate::{crchar::CrChar, setup::GameSetup, utils::entity::{Monster, create_monster}};
+use ratatui::{DefaultTerminal, Frame, crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind}, layout::{Constraint, Layout}, widgets::{ListState, Block}};
+use crate::{crchar::{Characters, CrChar}, setup::GameSetup, utils::entity::{Monster, create_monster}};
 use crate::utils::arrow;
 
 #[derive(PartialEq)]
 enum Mode {
     MainMenu,
     GameSetup,
-    CharSetup
+    CharSetup,
+    Battle
 }
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Difficulty {
@@ -15,6 +16,7 @@ pub enum Difficulty {
     Hard
 }
 
+#[derive(Debug, Clone, Copy)]
 pub enum CharType {
     Fighter,
     Mage,
@@ -33,7 +35,8 @@ pub struct App {
     char_type: Option<CharType>,
     setup: GameSetup,
     char_setup: CrChar,
-    enemy: Option<Monster>
+    enemy: Option<Monster>,
+    character: Option<Characters>
 }
 
 impl App {
@@ -48,7 +51,8 @@ impl App {
             char_type: None,
             setup: GameSetup::new(),
             char_setup: CrChar::new(),
-            enemy: None
+            enemy: None,
+            character: None
         };
 
         app
@@ -86,12 +90,24 @@ impl App {
                             }
                         }
                         Mode::CharSetup => {
-                            let status = self.char_setup.handle_key(key);
+                            if let Some(enemy) = &self.enemy {
+                                let status = self.char_setup.handle_key(key, enemy);
+                                if status.0 {
+                                    self.panel = Mode::GameSetup;
+                                }
 
-                            if status.0 {
-                                self.panel = Mode::GameSetup;
+                                match status.1 {
+                                    Some(val) => {
+                                        self.character = Some(val);
+                                        self.panel = Mode::Battle;
+                                    },
+                                    None => {
+                                        self.character = None
+                                    }
+                                }
                             }
                         }
+                        Mode::Battle => {}
                     }
                 }
             }
@@ -159,8 +175,14 @@ impl App {
             }
             Mode::CharSetup => {
                 if let Some(enemy) = &self.enemy {
-                    self.char_setup.render(frame, enemy);
+                    if let Some(char_type) = &self.char_type {
+                        self.char_setup.render(frame, enemy, char_type);
+                    }
                 }
+            }
+            Mode::Battle => {
+                let boxes = Block::bordered().title(" Mulai Battle ");
+                frame.render_widget(boxes, frame.area());
             }
         }
     }

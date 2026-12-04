@@ -13,10 +13,26 @@ enum SkillSteps {
     SkillItem
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum SkillCategory {
+    PhysicalAttack,
+    MagicalAttack,
+    TacticalEffect
+}
+
+#[derive(Debug, Clone)]
+pub struct PlayerSkill {
+    name: String,
+    damage: u32,
+    remaining_uses: u32,
+    category: SkillCategory
+}
+
+#[derive(Debug, Clone)]
 pub struct Characters {
     name: String,
     hp: u32,
-    skills: Vec<String>,
+    skills: Vec<PlayerSkill>,
     char_type: CharType,
 }
 
@@ -31,10 +47,22 @@ pub struct CrChar {
     all_skills: SkillsCategory,
     skills_list: Vec<String>,
     item_state: ListState,
-    item_index: usize
+    item_index: usize,
+    selected_damage: u64,
+    type_selected: u32,
+    status_message: String,
+    character: Characters
 }
 
 impl CrChar {
+    fn skill_type_names() -> Vec<String> {
+        vec![
+            "Physical Attack".to_string(),
+            "Magical Attack".to_string(),
+            "Tactical Effect".to_string()
+        ]
+    }
+
     pub fn new() -> Self {
         Self {
             name: "".to_string(),
@@ -43,15 +71,19 @@ impl CrChar {
             skill_step: SkillSteps::SkillType,
             type_state: ListState::default(),
             type_index: 0,
-            type_list: vec!["Physical Attack".to_string(), "Magical Attack".to_string(), "Tactical Effect".to_string()],
-            all_skills: load_skills(),
+            type_list: Self::skill_type_names(),
+            all_skills: load_skills(), //dapatkan semua skill
             skills_list: vec!["".to_string()],
             item_state: ListState::default(),
-            item_index: 0
+            item_index: 0,
+            selected_damage: 0,
+            type_selected: 0,
+            status_message: String::new(),
+            character: Characters { name: "".to_string(), hp: 0, skills: vec![], char_type: CharType::Fighter }
         }
     }
 
-    pub fn handle_key(&mut self, key: KeyEvent) -> (bool, Option<Characters>){
+    pub fn handle_key(&mut self, key: KeyEvent, enemy: &Monster) -> (bool, Option<Characters>){
         if key.kind != KeyEventKind::Press {
             return (false, None);
         }
@@ -68,6 +100,7 @@ impl CrChar {
                 KeyCode::Enter => {
                     self.step = Steps::Skills;
                     self.name = self.input_buffer.clone();
+                    self.character.name = self.name.clone();
                     (false, None)
                 }
                 KeyCode::Backspace => {
@@ -92,6 +125,7 @@ impl CrChar {
                     if self.skill_step == SkillSteps::SkillType {
                         self.type_index = prev(self.type_list.clone(), self.type_index);
                         self.type_state.select(Some(self.type_index));
+                        self.status_message.clear();
                     } else {
                         self.item_index = prev(self.skills_list.clone(), self.item_index);
                         self.item_state.select(Some(self.item_index));
@@ -101,6 +135,7 @@ impl CrChar {
                     if self.skill_step == SkillSteps::SkillType {
                         self.type_index = next(self.type_list.clone(), self.type_index);
                         self.type_state.select(Some(self.type_index));
+                        self.status_message.clear();
                     } else {
                         self.item_index = next(self.skills_list.clone(), self.item_index);
                         self.item_state.select(Some(self.item_index));
@@ -109,8 +144,74 @@ impl CrChar {
                 KeyCode::Enter => {
                     if self.skill_step == SkillSteps::SkillType {
                         self.skill_step = SkillSteps::SkillItem;
-                        self.skills_list = self.get_string_name();
+                        self.skills_list = self.get_string_name(); //dapatkan skill sesuai tipe
                         self.item_index = 0;
+                    } else if self.skill_step == SkillSteps::SkillItem {
+                        let damage = match self.type_index {
+                            0 => self.all_skills.physical_attack[self.item_index].damage,
+                            1 => self.all_skills.magical_attack[self.item_index].damage,
+                            _ => self.all_skills.tactical_effect[self.item_index].damage
+                        };
+
+                        //creating player skill self.character
+                        match self.type_index {
+                            0 => {
+                                let value = self.all_skills.physical_attack[self.item_index].clone();
+                                let skill = PlayerSkill {
+                                    name: value.name,
+                                    damage: value.damage,
+                                    remaining_uses: 3,
+                                    category: SkillCategory::PhysicalAttack
+                                };
+
+                                self.character.skills.push(skill);
+                            }
+                            1 => {
+                                let value = self.all_skills.magical_attack[self.item_index].clone();
+                                let skill = PlayerSkill {
+                                    name: value.name,
+                                    damage: value.damage,
+                                    remaining_uses: 3,
+                                    category: SkillCategory::MagicalAttack
+                                };
+
+                                self.character.skills.push(skill);
+                            }
+                            _ => {
+                                let value = self.all_skills.tactical_effect[self.item_index].clone();
+                                let skill = PlayerSkill {
+                                    name: value.name,
+                                    damage: value.damage,
+                                    remaining_uses: 3,
+                                    category: SkillCategory::TacticalEffect
+                                };
+    
+                                self.character.skills.push(skill);
+
+                            }
+                        }
+                        self.type_selected += 1;
+                        let is_last_skill_type = self.type_selected >= 3;
+                        self.selected_damage += u64::from(damage);
+                        self.type_list[self.type_index] = "".to_string();
+                        self.skill_step = SkillSteps::SkillType;
+                        self.type_index = 0;
+
+                        if is_last_skill_type {
+                            let total_damage = self.selected_damage * 3;
+                            if total_damage < u64::from(enemy.hp) {
+                                self.type_list = Self::skill_type_names();
+                                self.type_state.select(Some(0));
+                                self.selected_damage = 0;
+                                self.status_message = format!(
+                                    "Damage kurang ({total_damage}/{} setelah 3 serangan). Pilih ulang skill.",
+                                    enemy.hp
+                                );
+                                self.type_selected = 0;
+                            } else {
+                                return (false, Some(self.character.clone()));
+                            }
+                        }
                     }
                 }
                 _ => {}
@@ -120,7 +221,7 @@ impl CrChar {
 
     }
     
-    pub fn render(&mut self, frame: &mut Frame, enemy: &Monster) {
+    pub fn render(&mut self, frame: &mut Frame, enemy: &Monster, char_type: &CharType) {
 
         let [name, enemy_stats, skill, guide] = Layout::vertical([
             Constraint::Length(3),
@@ -135,6 +236,10 @@ impl CrChar {
         self.render_enemy_stats(frame, enemy_stats, enemy);
         self.render_skills(frame, skill);
         self.render_guide(frame, guide);
+
+        //characters
+        self.character.char_type = char_type.clone();
+        self.character.hp = 100;
     }
 
     fn render_name(&mut self, frame: &mut Frame, area: Rect) {
@@ -173,8 +278,13 @@ impl CrChar {
 
     fn skills_type(&mut self, frame: &mut Frame, area: Rect) {
         let color = if self.step == Steps::Input {Color::White} else {Color::Cyan};
+        let title = if self.status_message.is_empty() {
+            " Skills ".to_string()
+        } else {
+            format!(" {} ", self.status_message)
+        };
         let skill_block = Block::bordered()
-            .title(" Skills ")
+            .title(title)
             .border_type(Rounded);
         let items: Vec<ListItem> = self.type_list
             .iter()
