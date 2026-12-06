@@ -49,7 +49,7 @@ pub struct CrChar {
     item_state: ListState,
     item_index: usize,
     selected_damage: u64,
-    type_selected: u32,
+    type_selected: Vec<String>,
     status_message: String,
     character: Characters
 }
@@ -77,7 +77,7 @@ impl CrChar {
             item_state: ListState::default(),
             item_index: 0,
             selected_damage: 0,
-            type_selected: 0,
+            type_selected: vec![],
             status_message: String::new(),
             character: Characters { name: "".to_string(), hp: 0, skills: vec![], char_type: CharType::Fighter }
         }
@@ -143,6 +143,11 @@ impl CrChar {
                 }
                 KeyCode::Enter => {
                     if self.skill_step == SkillSteps::SkillType {
+                        let result= self.type_selected.contains(&self.type_list[self.type_index].clone());
+                        if result {
+                            return (false, None);
+                        }
+
                         self.skill_step = SkillSteps::SkillItem;
                         self.skills_list = self.get_string_name(); //dapatkan skill sesuai tipe
                         self.item_index = 0;
@@ -190,11 +195,11 @@ impl CrChar {
 
                             }
                         }
-                        self.type_selected += 1;
-                        let is_last_skill_type = self.type_selected >= 3;
+                        self.type_selected.push(self.type_list[self.type_index].clone());
+                        let is_last_skill_type = self.type_selected.len() >= 3;
                         self.selected_damage += u64::from(damage);
-                        self.type_list[self.type_index] = "".to_string();
                         self.skill_step = SkillSteps::SkillType;
+                        self.type_list[self.type_index].push_str(" [✔ ]");
                         self.type_index = 0;
 
                         if is_last_skill_type {
@@ -207,7 +212,7 @@ impl CrChar {
                                     "Damage kurang ({total_damage}/{} setelah 3 serangan). Pilih ulang skill.",
                                     enemy.hp
                                 );
-                                self.type_selected = 0;
+                                self.type_selected = vec![];
                             } else {
                                 return (false, Some(self.character.clone()));
                             }
@@ -277,6 +282,13 @@ impl CrChar {
     }
 
     fn skills_type(&mut self, frame: &mut Frame, area: Rect) {
+        //separate type and detail
+        let [types, detail] = Layout::vertical([
+            Constraint::Length(6),
+            Constraint::Fill(1)
+        ]).areas(area);
+
+        //type
         let color = if self.step == Steps::Input {Color::White} else {Color::Cyan};
         let title = if self.status_message.is_empty() {
             " Skills ".to_string()
@@ -295,10 +307,60 @@ impl CrChar {
             .highlight_style(Style::new().fg(color).bold())
             .highlight_symbol(">> ");
 
-        frame.render_stateful_widget(type_list, area, &mut self.type_state);
+        frame.render_stateful_widget(type_list, types, &mut self.type_state);
+
+        //detailed
+        let detailed_type_block = Block::bordered()
+            .title(" Detail ")
+            .border_type(Rounded);
+
+        let teks = match self.type_index {
+            0 => "1. Physical Attack (Serangan Fisik)
+- Penjelasan: Kategori skill yang berfokus sepenuhnya pada kekuatan otot mentah, ketajaman senjata, dan hantaman fisik langsung ke
+target. Serangan jenis ini menghasilkan damage dasar yang sangat stabil, tangguh, dan sangat diandalkan untuk menembus pertahanan 
+awal musuh tanpa memerlukan energi magis.
+
+- Karakteristik: Memiliki daya pukul yang konsisten dan bergantung langsung pada ketepatan eksekusi tebakan atau tusukan.
+
+- Contoh Skill & Data:
+  * Slash (Damage: 35) - Tebasan bilah tajam yang memberikan robekan langsung pada musuh.
+  * Heavy Smash (Damage: 45) - Hantaman berat bertenaga besar yang memecah konsentrasi target.
+  * Piercing Thrust (Damage: 30) - Tusukan presisi tinggi yang dirancang untuk merobek armor pertahanan.".to_string(),
+            1 => "2. Magical Attack (Serangan Sihir)
+- Penjelasan: Kategori skill yang memanipulasi elemen alam dan energi mistis (seperti kobaran api, sambaran petir, atau kekuatan
+kegelapan) untuk menghancurkan musuh dari jarak jauh.
+
+- Karakteristik: Menawarkan potensi damage tertinggi yang sangat efektif untuk menembus HP musuh-musuh elit atau bos yang tebal.
+
+- Contoh Skill & Data:
+  * Flame Burst (Damage: 40) - Semburan api magis yang membakar sekujur tubuh target.
+  * Lightning Strike (Damage: 50) - Sambaran petir dahsyat yang turun langsung dari langit.
+  * Shadow Ball (Damage: 38) - Bola energi kutukan gelap yang menyerap energi kehidupan lawan.".to_string(),
+            _ => "3. Tactical Effect (Efek Taktis)
+- Penjelasan: Kategori utilitas yang berfokus pada pengaturan tempo pertempuran, penguatan mental, manipulasi medan laga, atau
+penerapan efek buff/debuff. Meskipun memiliki damage dasar yang lebih kecil dibandingkan dua kategori sebelumnya, skill ini krusial
+untuk memenuhi syarat kombo dan menyelamatkan alur pertempuran.
+
+- Karakteristik: Berfokus pada utilitas pertempuran, efek taktis, dan buff/debuff dengan sedikit damage dasar untuk melengkapi
+syarat kombo.
+
+x- Contoh Skill & Data:
+  * Battle Cry (Damage: 15) - Raungan semangat juang untuk memprovokasi dan menaikkan mental bertarung.
+  * Paralyzing Curse (Damage: 20) - Kutukan pengendali yang memperlambat pergerakan musuh.
+  * Tactical Shield (Damage: 10) - Sikap siaga penuh untuk mengaktifkan pertahanan berlapis sekaligus membaca celah musuh.".to_string(),
+        };
+
+        frame.render_widget(Paragraph::new(teks).block(detailed_type_block), detail);
     }
 
     fn skills_item(&mut self, frame: &mut Frame, area: Rect) {
+        //separate the area
+        let [items_rect, details] = Layout::horizontal([
+            Constraint::Length(30),
+            Constraint::Fill(1)
+        ]).areas(area);
+
+        //items list rendering
         let item_block = Block::bordered()
             .title(" Skills ")
             .border_type(Rounded);
@@ -312,7 +374,41 @@ impl CrChar {
             .highlight_style(Style::new().fg(Color::Cyan).bold())
             .highlight_symbol(">> ");
 
-        frame.render_stateful_widget(skill_list, area, &mut self.item_state);
+        frame.render_stateful_widget(skill_list, items_rect, &mut self.item_state);
+
+        //detail items setup
+        let detailed_block_items = Block::bordered()
+            .title( "Detail" )
+            .border_type(Rounded);
+
+        let teks = match self.type_index {
+            0 => {
+                let name = self.all_skills.physical_attack[self.item_index].name.clone();
+                let damage = self.all_skills.physical_attack[self.item_index].damage.to_string();
+                let description = self.all_skills.physical_attack[self.item_index].description.clone();
+                
+                let get_detail = buat_detail(vec![name, damage, description]);
+                get_detail
+            }
+            1 => {
+                let name = self.all_skills.magical_attack[self.item_index].name.clone();
+                let damage = self.all_skills.magical_attack[self.item_index].damage.to_string();
+                let description = self.all_skills.magical_attack[self.item_index].description.clone();
+
+                let get_detail = buat_detail(vec![name, damage, description]);
+                get_detail
+            }
+            _ => {
+                let name = self.all_skills.tactical_effect[self.item_index].name.clone();
+                let damage = self.all_skills.tactical_effect[self.item_index].damage.to_string();
+                let description = self.all_skills.tactical_effect[self.item_index].description.clone();
+    
+                let get_detail = buat_detail(vec![name, damage, description]);
+                get_detail
+            }
+        };
+
+        frame.render_widget(Paragraph::new(teks).block(detailed_block_items), details);
     }
 
     fn render_guide(&mut self, frame: &mut Frame, area: Rect) {
@@ -335,4 +431,14 @@ impl CrChar {
             _ => self.all_skills.tactical_effect.iter().map(|item| item.name.to_string()).collect()
         }
     }
+}
+
+fn buat_detail(skill: Vec<String>) -> Vec<Line<'static>> {
+    let detail = vec![
+        Line::from(format!("Nama Kemampuan : {}", skill[0])),
+        Line::from(format!("Damage         : {}Hp", skill[1])),
+        Line::from(format!("Deksripsi      : {}", skill[2])),
+    ];
+
+    detail
 }
