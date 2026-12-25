@@ -3,6 +3,7 @@ mod ui;
 mod utils;
 mod setup;
 mod crchar;
+mod battle;
 use ratatui::DefaultTerminal;
 use app::App;
 

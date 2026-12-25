@@ -49,7 +49,7 @@ pub struct EnemyDifficulty {
 
 pub fn create_monster(diff: &Difficulty) -> Monster {
     //read monster data
-    let datas = fs::read_to_string("monster.json").unwrap();
+    let datas = fs::read_to_string("assets/data/monster.json").unwrap();
     let json: EnemyDifficulty = serde_json::from_str(&datas).unwrap();
 
     let mut rng = rand::thread_rng();
@@ -64,7 +64,7 @@ pub fn create_monster(diff: &Difficulty) -> Monster {
 }
 
 pub fn load_skills() -> SkillsCategory {
-    let datas = fs::read_to_string("skills.json").unwrap();
+    let datas = fs::read_to_string("assets/data/skills.json").unwrap();
     let root: SkillsRoot = serde_json::from_str(&datas).unwrap();
     root.skills
 }

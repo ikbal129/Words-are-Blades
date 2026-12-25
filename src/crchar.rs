@@ -22,18 +22,19 @@ pub enum SkillCategory {
 
 #[derive(Debug, Clone)]
 pub struct PlayerSkill {
-    name: String,
-    damage: u32,
-    remaining_uses: u32,
-    category: SkillCategory
+    pub name: String,
+    pub damage: u32,
+    pub remaining_uses: u32,
+    pub category: SkillCategory,
+    pub description: String
 }
 
 #[derive(Debug, Clone)]
 pub struct Characters {
-    name: String,
-    hp: u32,
-    skills: Vec<PlayerSkill>,
-    char_type: CharType,
+    pub name: String,
+    pub hp: u32,
+    pub skills: Vec<PlayerSkill>,
+    pub char_type: CharType,
 }
 
 pub struct CrChar {
@@ -166,7 +167,8 @@ impl CrChar {
                                     name: value.name,
                                     damage: value.damage,
                                     remaining_uses: 3,
-                                    category: SkillCategory::PhysicalAttack
+                                    category: SkillCategory::PhysicalAttack,
+                                    description: value.description
                                 };
 
                                 self.character.skills.push(skill);
@@ -177,7 +179,8 @@ impl CrChar {
                                     name: value.name,
                                     damage: value.damage,
                                     remaining_uses: 3,
-                                    category: SkillCategory::MagicalAttack
+                                    category: SkillCategory::MagicalAttack,
+                                    description: value.description
                                 };
 
                                 self.character.skills.push(skill);
@@ -188,7 +191,8 @@ impl CrChar {
                                     name: value.name,
                                     damage: value.damage,
                                     remaining_uses: 3,
-                                    category: SkillCategory::TacticalEffect
+                                    category: SkillCategory::TacticalEffect,
+                                    description: value.description
                                 };
     
                                 self.character.skills.push(skill);

@@ -1,5 +1,5 @@
 use ratatui::{DefaultTerminal, Frame, crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind}, layout::{Constraint, Layout}, widgets::{ListState, Block}};
-use crate::{crchar::{Characters, CrChar}, setup::GameSetup, utils::entity::{Monster, create_monster}};
+use crate::{battle::Battle, crchar::{Characters, CrChar}, setup::GameSetup, utils::entity::{Monster, create_monster}};
 use crate::utils::arrow;
 
 #[derive(PartialEq)]
@@ -35,6 +35,7 @@ pub struct App {
     char_type: Option<CharType>,
     setup: GameSetup,
     char_setup: CrChar,
+    battle: Battle,
     enemy: Option<Monster>,
     character: Option<Characters>
 }
@@ -51,8 +52,10 @@ impl App {
             char_type: None,
             setup: GameSetup::new(),
             char_setup: CrChar::new(),
+            battle: Battle::new(),
             enemy: None,
             character: None
+
         };
 
         app
@@ -107,7 +110,12 @@ impl App {
                                 }
                             }
                         }
-                        Mode::Battle => {}
+                        Mode::Battle => {
+                            let status = self.battle.handle_key(key);
+                            if status {
+                                self.running = false;
+                            }
+                        }
                     }
                 }
             }
@@ -181,8 +189,11 @@ impl App {
                 }
             }
             Mode::Battle => {
-                let boxes = Block::bordered().title(" Mulai Battle ");
-                frame.render_widget(boxes, frame.area());
+                if let Some(character) = &self.character {
+                    if let Some(enemy) = &self.enemy {
+                        self.battle.render(frame, character, enemy);
+                    }
+                }
             }
         }
     }
