@@ -1,4 +1,4 @@
-use ratatui::{DefaultTerminal, Frame, crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind}, layout::{Constraint, Layout}, widgets::{ListState, Block}};
+use ratatui::{DefaultTerminal, Frame, crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind}, layout::{Constraint, Layout}, widgets::{ListState}};
 use crate::{battle::Battle, crchar::{Characters, CrChar}, setup::GameSetup, utils::entity::{Monster, create_monster}};
 use crate::utils::arrow;
 
@@ -63,6 +63,10 @@ impl App {
 
     pub fn run(&mut self, terminal: &mut DefaultTerminal) -> std::io::Result<()> {
         while self.running {
+            if self.panel == Mode::Battle {
+                self.battle.update();
+            }
+
             terminal.draw(|frame: &mut Frame| {
                 self.render(frame);
             })?;
