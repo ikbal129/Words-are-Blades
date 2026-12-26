@@ -62,6 +62,4 @@ Words-are-Blades/
 ```
 ### Status Pengembangan
 
-Proyek **Words are Blades** akan segera memasuki tahap rilis awal dan dijadwalkan rilis pada minggu ini sebagai versi **0.1 Alpha**. 
-
-Saat ini, developer sedang fokus mengerjakan kode untuk **sistem battle**, sementara pengembangan menuju versi *full game* akan memakan waktu lebih panjang karena masih banyak fitur dan konten lanjutan yang perlu disusun secara bertahap.
+Versi 0.1 Alpha untuk Words are Blades kini telah rampung dan siap dirilis dengan alur pemilihan karakter serta sistem battle berbasis giliran yang telah diperkuat oleh delay serangan balik musuh non-blocking, extra turns dari tactical effect, validasi kategori skill, serta pengurangan sisa pakai skill yang aman, sehingga fokus pengembangan kini bergeser ke stabilisasi pasca-rilis dan penambahan fitur serta konten lanjutan secara bertahap menuju versi full game.
