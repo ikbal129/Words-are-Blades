@@ -1,5 +1,5 @@
 # Words are Blades
-## !! Coming Soon !!💥
+## !! Release v0.1 alpha !!💥
 
 Words are Blades adalah game RPG berbasis teks (TUI) bergenre typing yang dibangun menggunakan Rust, Ratatui, dan Crossterm.   Dalam game ini, pemain memilih tingkat kesulitan (Easy, Normal, Hard) dan kelas karakter (Fighter, Mage, Tank, Support, Miner) untuk menghadapi monster acak. Sebelum bertarung, pemain meracik kombinasi skill dari kategori Physical Attack, Magical Attack, dan Tactical Effect dengan perhitungan damage agar cukup untuk menumbangkan HP musuh dalam pertempuran.
 
@@ -10,7 +10,7 @@ Words are Blades adalah game RPG berbasis teks (TUI) bergenre typing yang dibang
 
 ![Tampilan Game](https://github.com/ikbal129/Words-are-Blades/blob/main/assets/screenshots/IMG-20261224-WA0009.jpg)
 
-![Tampilan Game](https://github.com/ikbal129/Words-are-Blades/blob/main/assets/screenshots/IMG-20261224-WA0010.jpg)
+![Tampilan Game](https://github.com/ikbal129/Words-are-Blades/blob/main/assets/screenshots/IMG-20261224-WA0011.jpg)
 
 ### Cara Menjalankan
 

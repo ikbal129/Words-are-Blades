@@ -21,7 +21,8 @@ pub struct Battle {
     pub status: BattleStatus,
     pub enemy_max: u32,
     pub player_max: u32,
-    pub enemy_turn_at: Option<Instant>
+    pub enemy_turn_at: Option<Instant>,
+    pub extra_turns: u32
 }
 
 impl Battle {
@@ -36,7 +37,8 @@ impl Battle {
             status: BattleStatus::Attack,
             enemy_max: 1,
             player_max: 1,
-            enemy_turn_at: None
+            enemy_turn_at: None,
+            extra_turns: 0
         }
     }
 
@@ -47,7 +49,7 @@ impl Battle {
 
     if let Some(target_time) = self.enemy_turn_at {
         if Instant::now() >= target_time {
-            let enemy_dmg: u32 = 10;
+            let enemy_dmg: u32 = 25;
             if let Some(player) = &mut self.player {
                 if player.hp <= enemy_dmg {
                     player.hp = 0;
@@ -85,15 +87,38 @@ impl Battle {
             }
             KeyCode::Enter => {
                 if self.status == BattleStatus::Attack {
-                    if let (Some(player), Some(enemy)) = (&self.player, &mut self.enemy) {
-                        if let Some(skills) = player.skills.get(self.skills_index) {
-                            if enemy.hp <= skills.damage {
+                    if let (Some(player), Some(enemy)) = (&mut self.player, &mut self.enemy) {
+                        if let Some(skill) = player.skills.get_mut(self.skills_index) {
+                            if skill.remaining_uses == 0 {
+                                return false;
+                            }
+
+                            skill.remaining_uses -= 1;
+
+                            if enemy.hp <= skill.damage {
                                 enemy.hp = 0;
+                                self.extra_turns = 0;
                                 self.status = BattleStatus::End;
-                            } else if enemy.hp > skills.damage {
-                                enemy.hp = enemy.hp.saturating_sub(skills.damage);
-                                self.status = BattleStatus::Pending;
-                                self.enemy_turn_at = Some(Instant::now() + Duration::from_secs(2))
+                            } else {
+                                enemy.hp = enemy.hp.saturating_sub(skill.damage);
+
+                                // Jika skill ini memberikan duration serangan tambahan (sesuaikan field di struct skill kamu)
+                                let added_duration = skill.duration; // ganti ke `skill.duration` jika bertipe u32
+                                if added_duration > 0 {
+                                    self.extra_turns = self.extra_turns.saturating_add(added_duration);
+                                    self.status = BattleStatus::Attack;
+                                } else if self.extra_turns > 0 {
+                                    self.extra_turns -= 1;
+                                    if self.extra_turns == 0 {
+                                        self.status = BattleStatus::Pending;
+                                        self.enemy_turn_at = Some(Instant::now() + Duration::from_secs(2));
+                                    } else {
+                                        self.status = BattleStatus::Attack;
+                                    }
+                                } else {
+                                    self.status = BattleStatus::Pending;
+                                    self.enemy_turn_at = Some(Instant::now() + Duration::from_secs(2));
+                                }
                             }
                         }
                     }

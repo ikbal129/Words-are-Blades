@@ -90,7 +90,7 @@ impl Battle {
         let status_text = match self.status {
             BattleStatus::Attack => "Menyerang".to_string(),
             BattleStatus::Pending => "Menunggu Giliran".to_string(),
-            BattleStatus::End => "Kamu Menang".to_string()
+            BattleStatus::End => "Kamu Menang ------> Esc untuk keluar dari game".to_string()
         };
 
         frame.render_widget(Paragraph::new(status_text).block(status_block), area);

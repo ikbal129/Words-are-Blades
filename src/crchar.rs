@@ -26,7 +26,8 @@ pub struct PlayerSkill {
     pub damage: u32,
     pub remaining_uses: u32,
     pub category: SkillCategory,
-    pub description: String
+    pub description: String,
+    pub duration: u32
 }
 
 #[derive(Debug, Clone)]
@@ -52,7 +53,8 @@ pub struct CrChar {
     selected_damage: u64,
     type_selected: Vec<String>,
     status_message: String,
-    character: Characters
+    character: Characters,
+    selected_categories: [bool; 3]
 }
 
 impl CrChar {
@@ -80,7 +82,8 @@ impl CrChar {
             selected_damage: 0,
             type_selected: vec![],
             status_message: String::new(),
-            character: Characters { name: "".to_string(), hp: 0, skills: vec![], char_type: CharType::Fighter }
+            character: Characters { name: "".to_string(), hp: 0, skills: vec![], char_type: CharType::Fighter },
+            selected_categories: [false; 3]
         }
     }
 
@@ -144,8 +147,7 @@ impl CrChar {
                 }
                 KeyCode::Enter => {
                     if self.skill_step == SkillSteps::SkillType {
-                        let result= self.type_selected.contains(&self.type_list[self.type_index].clone());
-                        if result {
+                        if self.type_index < self.selected_categories.len() && self.selected_categories[self.type_index] {
                             return (false, None);
                         }
 
@@ -168,7 +170,8 @@ impl CrChar {
                                     damage: value.damage,
                                     remaining_uses: 3,
                                     category: SkillCategory::PhysicalAttack,
-                                    description: value.description
+                                    description: value.description,
+                                    duration: 0
                                 };
 
                                 self.character.skills.push(skill);
@@ -180,7 +183,8 @@ impl CrChar {
                                     damage: value.damage,
                                     remaining_uses: 3,
                                     category: SkillCategory::MagicalAttack,
-                                    description: value.description
+                                    description: value.description,
+                                    duration: 0
                                 };
 
                                 self.character.skills.push(skill);
@@ -192,12 +196,17 @@ impl CrChar {
                                     damage: value.damage,
                                     remaining_uses: 3,
                                     category: SkillCategory::TacticalEffect,
-                                    description: value.description
+                                    description: value.description,
+                                    duration: value.duration
                                 };
     
                                 self.character.skills.push(skill);
 
                             }
+                        }
+
+                        if self.type_index < self.selected_categories.len() {
+                            self.selected_categories[self.type_index] = true;
                         }
                         self.type_selected.push(self.type_list[self.type_index].clone());
                         let is_last_skill_type = self.type_selected.len() >= 3;
@@ -217,6 +226,8 @@ impl CrChar {
                                     enemy.hp
                                 );
                                 self.type_selected = vec![];
+                                self.character.skills.clear();
+                                self.selected_categories = [false; 3]
                             } else {
                                 return (false, Some(self.character.clone()));
                             }
